@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Traverse — ton voyage organisé jour par jour</title>
-<meta name="description" content="Dis où tu pars, quand et ce que tu aimes : Traverse organise chaque matin, après-midi et soir de ton voyage. Sur iPhone.">
+<meta name="description" content="Dis où tu pars, quand et ce que tu aimes : Traverse organise chaque matin, après-midi et soir de ton voyage. Sur iPhone et Android.">
 <meta name="apple-itunes-app" content="app-id=6810519361">
 <meta property="og:title" content="Traverse — ton voyage organisé jour par jour">
-<meta property="og:description" content="Traverse organise chaque matin, après-midi et soir de ton voyage. Sur iPhone.">
+<meta property="og:description" content="Traverse organise chaque matin, après-midi et soir de ton voyage. Sur iPhone et Android.">
 <meta property="og:image" content="https://traverse-app.fr/images/traverse-icone.png">
 <link rel="icon" href="images/traverse-icone.png">
 <link rel="apple-touch-icon" href="images/traverse-icone.png">
@@ -91,8 +91,10 @@
   .integre .guide.insiste { animation: clignote-vite .5s ease-in-out 3; }
   @keyframes clignote-vite { 50% { background: var(--soleil); } }
 
-  .note-android { display: none; text-align: center; font-size: .95rem; background: var(--carte); border: 1px solid var(--trait); border-radius: 12px; padding: .7rem; margin: 0 0 1rem; }
-  .android .note-android { display: block; }
+  /* Sur Android, le bouton mène à Google Play (app publiée le 21 nov. 2026). */
+  .seul-android, .android .seul-ios { display: none; }
+  .android .seul-android { display: block; }
+  .sous-bouton a { color: inherit; }
 
   .toast {
     position: fixed; left: 50%; bottom: calc(1.2rem + env(safe-area-inset-bottom)); transform: translate(-50%, 1rem);
@@ -121,13 +123,13 @@
   <h1>Ton voyage organisé <em>jour par jour</em></h1>
   <p class="accroche">Matin, après-midi et soir : tout est prévu.</p>
 
-  <p class="note-android">Traverse existe pour l'instant uniquement sur iPhone.</p>
-
   <a class="bouton" id="telecharger" href="https://apps.apple.com/app/apple-store/id6810519361?pt=129270140&amp;ct=tiktok-bio&amp;mt=8">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.63c-.02-2.2 1.8-3.26 1.88-3.31-1.02-1.5-2.62-1.7-3.19-1.72-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.11 8.79.73 1.06 1.61 2.25 2.75 2.2 1.1-.04 1.52-.71 2.86-.71 1.33 0 1.71.71 2.88.69 1.19-.02 1.94-1.08 2.67-2.14.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.32-.89-2.34-3.55zM14.17 6.18c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.93 2.69.98.08 1.98-.5 2.59-1.23z"/></svg>
+    <svg class="seul-android" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 1.8c-.3.3-.5.8-.5 1.4v17.6c0 .6.2 1.1.5 1.4l.1.1 9.9-9.9v-.2L3.7 1.7zM17 15.6l-3.3-3.3v-.2L17 8.8l4 2.3c1.1.6 1.1 1.7 0 2.3zM17 15.6l-3.4-3.4-10 10c.4.4 1 .4 1.7.1zM17 8.8 5.3 2.1c-.7-.4-1.3-.3-1.7.1l10 10z"/></svg>
+    <svg class="seul-ios" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.63c-.02-2.2 1.8-3.26 1.88-3.31-1.02-1.5-2.62-1.7-3.19-1.72-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.11 8.79.73 1.06 1.61 2.25 2.75 2.2 1.1-.04 1.52-.71 2.86-.71 1.33 0 1.71.71 2.88.69 1.19-.02 1.94-1.08 2.67-2.14.84-1.23 1.19-2.42 1.21-2.48-.03-.01-2.32-.89-2.34-3.55zM14.17 6.18c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.93 2.69.98.08 1.98-.5 2.59-1.23z"/></svg>
     Télécharger gratuitement
   </a>
-  <p class="sous-bouton">Sur l'App Store · iPhone</p>
+  <p class="sous-bouton seul-ios">Sur l'App Store · iPhone · <a data-appstore href="https://play.google.com/store/apps/details?id=com.thiernoo.traverse&amp;referrer=utm_source%3Dtiktok-bio">Android</a></p>
+  <p class="sous-bouton seul-android">Sur Google Play · Android</p>
 
   <img class="ecran" src="images/ecran-01.jpg?v=2" alt="Un voyage à Paris dans Traverse : la carte des adresses et la journée heure par heure" width="540" height="1174">
 
@@ -140,9 +142,12 @@
 (function () {
   var ua = navigator.userAgent || '';
   var dansTikTok = /BytedanceWebview|musical_ly|TikTok|trill_/i.test(ua);
+  if (/Android/i.test(ua)) {
+    document.documentElement.classList.add('android');
+    document.getElementById('telecharger').setAttribute('href', 'https://play.google.com/store/apps/details?id=com.thiernoo.traverse&referrer=utm_source%3Dtiktok-bio');
+  }
   var lien = document.getElementById('telecharger').getAttribute('href');
   var boutons = document.querySelectorAll('#telecharger, [data-appstore]');
-  if (/Android/i.test(ua)) document.documentElement.classList.add('android');
 
   // Mesure d'audience anonyme (tableau de bord traverse-app.fr/stats) : le type d'événement, l'app où la
   // page s'ouvre et le type d'appareil, rien d'autre. Pas de cookie, pas d'identifiant ; la base ne garde

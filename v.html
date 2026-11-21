@@ -233,7 +233,17 @@
     cacher('etat');
     $('introuvableTexte').textContent = texte;
     $('introuvableBouton').textContent = t.decouvrir;
+    if (/Android/i.test(navigator.userAgent || '')) versGooglePlay();
     montrer('introuvable');
+  }
+
+  // Sur Android, les boutons mènent à Google Play (app publiée le 21 nov. 2026), avec son logo.
+  function versGooglePlay() {
+    var play = 'https://play.google.com/store/apps/details?id=com.thiernoo.traverse&referrer=utm_source%3Dpartage';
+    $('telecharger').href = play;
+    $('introuvableBouton').href = play;
+    var dessin = document.querySelector('#telecharger svg path');
+    if (dessin) dessin.setAttribute('d', 'M3.6 1.8c-.3.3-.5.8-.5 1.4v17.6c0 .6.2 1.1.5 1.4l.1.1 9.9-9.9v-.2L3.7 1.7zM17 15.6l-3.3-3.3v-.2L17 8.8l4 2.3c1.1.6 1.1 1.7 0 2.3zM17 15.6l-3.4-3.4-10 10c.4.4 1 .4 1.7.1zM17 8.8 5.3 2.1c-.7-.4-1.3-.3-1.7.1l10 10z');
   }
 
   function afficher(voyage) {
@@ -339,7 +349,7 @@
     $('aide').innerHTML = t.aide; // texte de la page, jamais du voyage
 
     var ua = navigator.userAgent || '';
-    if (/Android/i.test(ua)) { $('android').textContent = t.android; montrer('android'); }
+    if (/Android/i.test(ua)) versGooglePlay();
 
     // Si l'app n'est pas installée, Safari reste sur la page : après un moment, on le dit plus fort —
     // en question, car la fenêtre « Ouvrir dans Traverse ? » de Safari laisse aussi la page visible.
