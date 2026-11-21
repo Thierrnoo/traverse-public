@@ -629,12 +629,13 @@
 
     if (c.type === 'lien') {
       var vis = jours.map(function (j) { return s.jour(j).visites; }), sto = jours.map(function (j) { return s.jour(j).store; });
-      var tv = vis.reduce(add, 0), ts = sto.reduce(add, 0);
+      var pla = jours.map(function (j) { return s.jour(j).play; });
+      var tv = vis.reduce(add, 0), ts = sto.reduce(add, 0), tp = pla.reduce(add, 0);
       hero.textContent = fmt(tv);
-      sous.innerHTML = pluriel(tv, ['visite', 'visites']) + ' ' + duree(c, jours) + ' · ' + fmt(ts) + ' vers l’App Store' + (tv ? ' · ' + Math.round(100 * ts / tv) + ' % de passage' : '') +
+      sous.innerHTML = pluriel(tv, ['visite', 'visites']) + ' ' + duree(c, jours) + ' · ' + fmt(ts) + ' vers l’App Store · ' + fmt(tp) + ' vers Google Play' + (tv ? ' · ' + Math.round(100 * (ts + tp) / tv) + ' % de passage' : '') +
         ecart(tv, prec ? somme(s, prec, function (v) { return v.visites; }) : null, libelleAvant);
-      graphe(zone, { type: 'barres', jours: jours, series: [{ nom: 'Visites', couleur: 'var(--bleu)', valeurs: vis }, { nom: 'Vers l’App Store', couleur: 'var(--orange)', valeurs: sto }] });
-      legende.innerHTML = '<span><i style="background:var(--bleu)"></i>Visites</span><span><i style="background:var(--orange)"></i>Vers l’App Store</span>';
+      graphe(zone, { type: 'barres', jours: jours, series: [{ nom: 'Visites', couleur: 'var(--bleu)', valeurs: vis }, { nom: 'Vers l’App Store', couleur: 'var(--orange)', valeurs: sto }, { nom: 'Vers Google Play', couleur: 'var(--aqua)', valeurs: pla }] });
+      legende.innerHTML = '<span><i style="background:var(--bleu)"></i>Visites</span><span><i style="background:var(--orange)"></i>Vers l’App Store</span><span><i style="background:var(--aqua)"></i>Vers Google Play</span>';
       return;
     }
 
@@ -1162,7 +1163,7 @@
     var fin = jourDans('Europe/Paris'), debut = plusJours(fin, -(HISTOIRE - 1));
     if (debut < DEPART.jour) debut = DEPART.jour;
     var parJour = {};
-    var vide = function () { return { visites: 0, store: 0, apps: {}, appareils: {} }; };
+    var vide = function () { return { visites: 0, store: 0, play: 0, apps: {}, appareils: {} }; };
     lignes.forEach(function (l) {
       if (l.jour < DEPART.jour || (l.jour === DEPART.jour && l.heure < DEPART.heure)) return;
       var t = parJour[l.jour] || (parJour[l.jour] = vide());
@@ -1171,7 +1172,10 @@
         t.apps[l.navigateur] = (t.apps[l.navigateur] || 0) + l.n;
         t.appareils[l.appareil] = (t.appareils[l.appareil] || 0) + l.n;
       }
-      if (l.evenement === 'safari' || (l.evenement === 'bouton' && l.navigateur !== 'tiktok')) t.store += l.n;
+      // Depuis le 21 nov. 2026, le bouton d'un téléphone Android mène à Google Play.
+      if (l.evenement === 'safari' || (l.evenement === 'bouton' && l.navigateur !== 'tiktok')) {
+        if (l.appareil === 'android') t.play += l.n; else t.store += l.n;
+      }
     });
     return { etat: 'ok', debut: debut, fin: fin, jour: function (j) { return parJour[j] || vide(); } };
   }
@@ -1658,6 +1662,7 @@
         lignes.push({ jour: j, heure: h, evenement: 'page', navigateur: 'tiktok', appareil: 'iphone', n: Math.round(hasard() * 30) });
         lignes.push({ jour: j, heure: h, evenement: 'page', navigateur: hasard() < 0.6 ? 'instagram' : 'autre', appareil: hasard() < 0.7 ? 'android' : 'ordinateur', n: Math.round(hasard() * 8) });
         lignes.push({ jour: j, heure: h, evenement: 'safari', navigateur: 'tiktok', appareil: 'iphone', n: Math.round(hasard() * 8) });
+        lignes.push({ jour: j, heure: h, evenement: 'safari', navigateur: 'tiktok', appareil: 'android', n: Math.round(hasard() * 3) });
       }
     });
     D.lien = sourceLien(lignes);
