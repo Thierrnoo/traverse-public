@@ -1174,7 +1174,9 @@
       }
       // Depuis le 21 nov. 2026, le bouton d'un téléphone Android mène à Google Play.
       if (l.evenement === 'safari' || (l.evenement === 'bouton' && l.navigateur !== 'tiktok')) {
-        if (l.appareil === 'android') t.play += l.n; else t.store += l.n;
+        // Avant (21 nov., 18 h de Paris), le bouton Android menait à l'App Store.
+        var versPlay = l.appareil === 'android' && (l.jour > '2026-11-21' || (l.jour === '2026-11-21' && l.heure >= 18));
+        if (versPlay) t.play += l.n; else t.store += l.n;
       }
     });
     return { etat: 'ok', debut: debut, fin: fin, jour: function (j) { return parJour[j] || vide(); } };
