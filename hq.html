@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Thierno HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+/*
+ * Thierno HQ, version du site (28 nov. 2026, sa demande) : ses revenus par business, hors de Claude.
+ * Page publique, chiffres privés : rien ne s'affiche sans la clé du tableau de bord (la même que /stats
+ * et /tableau), donnée après le # du lien (traverse-app.fr/hq#<clé>) ou gardée dans ce navigateur.
+ * Sources : RevenueCat et Stay22 par la fonction Supabase « tableau-de-bord », GetYourGuide par
+ * stats_commissions_gyg (montants recopiés à la main dans /tableau). Les tâches et l'île des agents
+ * restent dans la version Claude : ce dépôt est public sur GitHub.
+ */
+:root{
+  --bg:#09090b;
+  --side:rgba(22,20,24,.55); --card:rgba(30,28,32,.48); --card-2:rgba(255,255,255,.07); --line:rgba(255,255,255,.09);
+  --text:#f6f4f2; --muted:#a19c99; --faint:#6e6965;
+  --accent:#ff9a3c; --good:#4fd18b; --warn:#ffc24a; --bad:#ff6b6b;
+  --bar:rgba(255,255,255,.12);
+  --blur:blur(22px) saturate(150%);
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+html,body{min-height:100%}
+body{margin:0;color:var(--text);font-family:var(--font);font-size:14px;line-height:1.45;position:relative;z-index:0;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(48vmax 40vmax at 88% -8%, rgba(255,128,32,.30), transparent 60%),
+  radial-gradient(40vmax 34vmax at 6% 108%, rgba(255,170,80,.16), transparent 62%),
+  radial-gradient(30vmax 26vmax at 45% 55%, rgba(255,90,40,.14), transparent 70%), var(--bg)}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.side,.card,.ecran{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--accent);display:grid;place-items:center;color:#1b1206}
+.tag{font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,154,60,.45);background:rgba(255,154,60,.12);color:var(--accent)}
+.grp{display:flex;flex-direction:column;gap:2px}
+.grp h6{margin:0 0 6px 8px;font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:1px solid transparent;color:var(--muted)}
+.nav.on{background:var(--card-2);border-color:var(--line);color:var(--text);font-weight:600}
+.nav .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--card-2);border:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.side-foot{margin-top:auto;font-size:11.5px;color:var(--faint)}
+.main{padding:24px clamp(16px,3vw,36px) 48px;min-width:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;color:var(--muted);font-size:13px}
+h1{margin:0 0 20px;font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-.02em}
+h2{margin:0;font-size:15px;font-weight:700}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.25)}
+.eyebrow{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.big{font-size:32px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.sub{font-size:12.5px;color:var(--muted)}
+.two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);margin-top:14px}
+@media (max-width:1100px){.two{grid-template-columns:1fr}}
+.chart{display:flex;align-items:flex-end;gap:12px;height:210px;margin-top:22px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;height:100%;justify-content:flex-end;min-width:0}
+.bar{width:100%;max-width:56px;border-radius:999px;background:var(--bar);min-height:10px;position:relative}
+.bar.on{background:var(--accent)}
+.bar b{position:absolute;top:-20px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap}
+.col span{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.biz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.biz .big{font-size:24px}
+.list{display:flex;flex-direction:column;margin-top:6px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .t{flex:1;min-width:0}
+.row .t strong{display:block;font-weight:600}
+.row .t small{color:var(--muted);font-size:12.5px}
+.date{font-size:12px;font-weight:700;color:var(--accent);min-width:64px}
+.amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{border:1px solid var(--line);background:var(--card-2);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.etat{margin:-8px 0 16px;font-size:12.5px;color:var(--muted)} .etat.ko{color:var(--bad)}
+.ecran{max-width:380px;margin:18vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px}
+.ecran input{background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:10px}
+.ecran .btn{background:var(--accent);border-color:var(--accent);color:#1b1206;padding:10px}
+.wrap-ecran{padding:0 max(16px,env(safe-area-inset-left,0px)) 0 max(16px,env(safe-area-inset-right,0px))}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .main{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .side-foot{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap-ecran" id="ecran-cle" hidden>
+  <form class="ecran" id="form-cle">
+    <div class="brand"><span class="logo">✦</span>Thierno HQ <span class="tag">ADMIN</span></div>
+    <p class="sub" style="margin:0">Page privée. Colle la clé de ton tableau de bord (la même que /stats).</p>
+    <input id="champ-cle" type="password" autocomplete="off" aria-label="Clé du tableau de bord" placeholder="Clé">
+    <p class="sub" id="erreur-cle" style="margin:0;color:var(--bad)" hidden>Clé refusée.</p>
+    <button class="btn" type="submit">Ouvrir</button>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="brand"><span class="logo">✦</span>Thierno HQ <span class="tag">ADMIN</span></div>
+    <div class="grp">
+      <h6>Navigation</h6>
+      <div class="nav on"><span>🏠</span><span class="lbl">Vue d'ensemble</span></div>
+    </div>
+    <div class="grp" id="biz-nav"><h6>Mes business</h6></div>
+    <div class="side-foot">Chiffres lus en direct : RevenueCat, Stay22, GetYourGuide.<br>Les tâches et l'île restent dans la version Claude.</div>
+  </aside>
+
+  <main class="main">
+    <div class="top"><span>🏠 Vue d'ensemble</span><button class="btn" id="actualiser" type="button">↻ Actualiser</button></div>
+    <h1>Bon retour, Thierno !</h1>
+    <p class="etat" id="etat">Chargement…</p>
+
+    <div class="grid kpis">
+      <div class="card"><div class="eyebrow">💰 Gagné ce mois-ci</div><div class="big" id="k-mois">–</div><div class="sub">brut, tous business confondus</div></div>
+      <div class="card"><div class="eyebrow">📈 Total sur 12 mois</div><div class="big" id="k-total">–</div><div class="sub" id="k-total-sub">–</div></div>
+      <div class="card"><div class="eyebrow">🍎 Prochain paiement Apple</div><div class="big" id="k-apple">–</div><div class="sub" id="k-apple-sub">–</div></div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <div class="eyebrow">📊 Revenus par mois</div>
+        <div class="chart" id="chart" role="img" aria-label="Revenus des 6 derniers mois"></div>
+      </div>
+      <div class="card">
+        <h2>🧾 Détail</h2>
+        <div class="list" id="hist"></div>
+      </div>
+    </div>
+
+    <div class="biz-grid" id="biz-cards"></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var SUPABASE = 'https://yosancauakpbaxhbsjpn.supabase.co';
+  var CLE_PUBLIQUE = 'sb_publishable_jkKmMsynYkz35e0ACQouZA_6jQERGod';
+  var MEMO = 'traverse-stats-cle';   // la même clé que /stats et /tableau
+  /** Calendrier fiscal d'Apple 2027 (source : Adapty, vérifié le 28 nov. 2026) : date de paiement et ventes payées. */
+  var PAIEMENTS_APPLE = [
+    { le: '2026-12-03', ventes: 'ventes du 27 sept. au 31 oct.' },
+    { le: '2026-12-31', ventes: 'ventes du 1er au 28 nov.' },
+    { le: '2027-02-04', ventes: 'ventes du 29 nov. au 2 janv.' },
+    { le: '2027-03-11', ventes: 'mois fiscal suivant' }
+  ];
+  var BIZ = [
+    { id: 'traverse', ic: '📱', nom: 'App Traverse', sous: 'RevenueCat' },
+    { id: 'affiliation', ic: '🔗', nom: 'Affiliation', sous: 'Stay22 + GetYourGuide' },
+    { id: 'escapade', ic: '🎬', nom: '@escapade.express', sous: 'pas de revenu suivi' },
+    { id: 'boussole', ic: '🧭', nom: '@boussole.voyage', sous: 'pas de revenu suivi' },
+    { id: 'kaelo', ic: '📘', nom: '@kaelo.method', sous: 'pas de revenu suivi' }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var lire = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  var garder = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var eur = function (n) { var d = (Math.round(n * 100) % 100) ? 2 : 0; return n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' €'; };
+  var nomMois = function (k) { return new Date(k + '-15T12:00:00Z').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }); };
+  var cle = '';
+  var lignes = [];   // { business, mois:'AAAA-MM', montant (€), source, note }
+
+  function etat(t, ko) { $('etat').textContent = t; $('etat').classList.toggle('ko', !!ko); }
+  function appeler(chemin, corps) {
+    return fetch(SUPABASE + chemin, { method: 'POST',
+      headers: { apikey: CLE_PUBLIQUE, Authorization: 'Bearer ' + CLE_PUBLIQUE, 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps) });
+  }
+  async function taux(devise) {
+    if (devise === 'EUR') return 1;
+    try { var t = await (await fetch('https://api.frankfurter.app/latest?from=' + encodeURIComponent(devise) + '&to=EUR')).json(); return t && t.rates && t.rates.EUR || null; }
+    catch (e) { return null; }
+  }
+
+  async function charger() {
+    $('actualiser').disabled = true;
+    etat('Chargement…');
+    var soucis = [];
+    var l = [];
+    try {
+      var r = await appeler('/functions/v1/tableau-de-bord', { cle: cle, apple: [], sources: [] });
+      if (r.status === 403) { garder(MEMO, ''); montrerCle(true); return; }
+      var d = await r.json();
+      // RevenueCat : revenu par jour → par mois
+      var rev = d.revenuecat && d.revenuecat.series && d.revenuecat.series.revenue;
+      if (Array.isArray(rev)) {
+        var parMois = {};
+        rev.forEach(function (p) { if (!p.v) return; var k = p.jour.slice(0, 7); var m = parMois[k] || (parMois[k] = { v: 0, n: 0 }); m.v += p.v; m.n += p.n || 0; });
+        Object.keys(parMois).forEach(function (k) { l.push({ business: 'traverse', mois: k, montant: parMois[k].v, source: 'RevenueCat', note: parMois[k].n + ' transactions' }); });
+      } else soucis.push('RevenueCat');
+      // Stay22 : commissions par mois, converties en euros au taux BCE du jour
+      if (d.stay22 && Array.isArray(d.stay22.mois)) {
+        for (var i = 0; i < d.stay22.mois.length; i++) {
+          var m = d.stay22.mois[i], tx = await taux(m.devise);
+          if (!tx) { soucis.push('taux ' + m.devise); continue; }
+          l.push({ business: 'affiliation', mois: m.mois, montant: m.montant * tx, source: 'Stay22',
+            note: m.reservations + ' réservation' + (m.reservations > 1 ? 's' : '') + (m.devise !== 'EUR' ? ', ' + m.montant.toLocaleString('fr-FR') + ' ' + m.devise : '') });
+        }
+      } else soucis.push('Stay22');
+    } catch (e) { soucis.push('serveur'); }
+    // GetYourGuide : montants recopiés dans /tableau
+    try {
+      var g = await appeler('/rest/v1/rpc/stats_commissions_gyg', { cle: cle });
+      if (g.ok) {
+        var p = await g.json();
+        (p && p.mois || []).forEach(function (m) { if (m.montant != null && Number(m.montant)) l.push({ business: 'affiliation', mois: m.mois, montant: Number(m.montant), source: 'GetYourGuide', note: (m.reservations || 0) + ' réservation(s)' }); });
+      }
+    } catch (e) { soucis.push('GetYourGuide'); }
+    lignes = l;
+    garder(MEMO, cle);
+    $('ecran-cle').hidden = true; $('app').hidden = false;
+    rendre();
+    var h = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    etat(soucis.length ? 'Mis à jour à ' + h + ' · indisponible : ' + soucis.join(', ') : 'Mis à jour à ' + h + ' · chiffres en direct', soucis.length > 0);
+    $('actualiser').disabled = false;
+  }
+
+  function total(f) { return lignes.filter(f).reduce(function (s, x) { return s + x.montant; }, 0); }
+
+  function rendre() {
+    var now = new Date(), cleMois = now.toISOString().slice(0, 7);
+    $('k-mois').textContent = eur(total(function (x) { return x.mois === cleMois; }));
+    $('k-total').textContent = eur(total(function () { return true; }));
+    $('k-total-sub').textContent = 'App ' + eur(total(function (x) { return x.business === 'traverse'; })) + ' · Affiliation ' + eur(total(function (x) { return x.business === 'affiliation'; }));
+    var aujourd = now.toISOString().slice(0, 10);
+    var pa = PAIEMENTS_APPLE.filter(function (p) { return p.le >= aujourd; })[0];
+    $('k-apple').textContent = pa ? new Date(pa.le + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '–';
+    $('k-apple-sub').textContent = pa ? pa.ventes : 'calendrier à mettre à jour';
+
+    $('biz-nav').innerHTML = '<h6>Mes business</h6>' + BIZ.map(function (b) {
+      return '<div class="nav"><span>' + b.ic + '</span><span class="lbl">' + esc(b.nom) + '</span><span class="pill">' + eur(total(function (x) { return x.business === b.id; })) + '</span></div>';
+    }).join('');
+    $('biz-cards').innerHTML = BIZ.map(function (b) {
+      var m = total(function (x) { return x.business === b.id && x.mois === cleMois; });
+      return '<div class="card biz"><div class="eyebrow">' + b.ic + ' ' + esc(b.nom) + '</div><div class="big">' + eur(total(function (x) { return x.business === b.id; })) + '</div><div class="sub">' + (m ? eur(m) + ' ce mois-ci' : esc(b.sous)) + '</div></div>';
+    }).join('');
+
+    var cols = [];
+    for (var i = 5; i >= 0; i--) {
+      var dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      var k = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
+      cols.push({ k: k, lbl: dt.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''), v: total(function (x) { return x.mois === k; }) });
+    }
+    var max = Math.max.apply(null, cols.map(function (c) { return c.v; }).concat([1]));
+    $('chart').innerHTML = cols.map(function (c) {
+      return '<div class="col"><div class="bar' + (c.k === cleMois ? ' on' : '') + '" style="height:' + Math.max(6, c.v / max * 100) + '%">' + (c.v ? '<b>' + eur(c.v) + '</b>' : '') + '</div><span>' + c.lbl + '</span></div>';
+    }).join('');
+
+    var tri = lignes.slice().sort(function (a, b) { return b.mois.localeCompare(a.mois) || b.montant - a.montant; });
+    $('hist').innerHTML = tri.length ? tri.map(function (x) {
+      var b = BIZ.filter(function (y) { return y.id === x.business; })[0];
+      return '<div class="row"><span class="date">' + esc(nomMois(x.mois).replace(/ \d{4}$/, '')) + '</span><div class="t"><strong>' + b.ic + ' ' + esc(x.source) + '</strong><small>' + esc(x.note) + '</small></div><span class="amt">' + eur(x.montant) + '</span></div>';
+    }).join('') : '<p class="sub">Aucun revenu pour l’instant.</p>';
+  }
+
+  function montrerCle(refusee) { $('app').hidden = true; $('ecran-cle').hidden = false; $('erreur-cle').hidden = !refusee; $('champ-cle').focus(); }
+  $('form-cle').addEventListener('submit', function (e) { e.preventDefault(); cle = $('champ-cle').value.trim(); if (cle) charger(); });
+  $('actualiser').addEventListener('click', charger);
+
+  var h = decodeURIComponent(location.hash.replace(/^#/, ''));
+  if (h) history.replaceState(null, '', location.pathname + location.search);
+  cle = h || lire(MEMO);
+  if (cle) charger(); else montrerCle(false);
+})();
+</script>
+</body>
+</html>
