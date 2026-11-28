@@ -52,6 +52,31 @@ button,input{font:inherit;color:inherit}
 .nav .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--card-2);border:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .side-foot{margin-top:auto;font-size:11.5px;color:var(--faint)}
+a{color:inherit;text-decoration:none}
+.nav{cursor:pointer;transition:background .15s,color .15s}
+.nav:hover{background:var(--card-2);color:var(--text)}
+.nav:focus-visible,.card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nav .ext{font-size:12px;color:var(--faint)}
+.pill.hot{background:rgba(255,154,60,.16);border-color:rgba(255,154,60,.45);color:var(--accent)}
+.clic{cursor:pointer;transition:border-color .15s,transform .15s}
+.clic:hover{border-color:rgba(255,154,60,.55);transform:translateY(-2px)}
+.biz.on{border-color:var(--accent)}
+.alerte{display:flex;align-items:center;gap:12px;margin-bottom:14px;border-color:rgba(255,154,60,.45);background:rgba(255,154,60,.10)}
+.alerte strong{color:var(--accent)}
+.alerte .go{margin-left:auto;font-weight:700;color:var(--accent);white-space:nowrap}
+.filtres{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.filtres .btn.on{background:var(--accent);border-color:var(--accent);color:#1b1206}
+.tasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.task h3{margin:0;font-size:16px;font-weight:700}
+.task .head{display:flex;align-items:flex-start;gap:10px;justify-content:space-between;margin-bottom:10px}
+.task dl{margin:0;display:grid;gap:10px}
+.task dt{font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-bottom:2px}
+.task dd{margin:0}
+.chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;white-space:nowrap;border:1px solid}
+.chip.toi{color:var(--accent);border-color:rgba(255,154,60,.5);background:rgba(255,154,60,.12)}
+.chip.accord{color:var(--warn);border-color:rgba(255,194,74,.5);background:rgba(255,194,74,.12)}
+.chip.veille{color:#7aa7ff;border-color:rgba(122,167,255,.5);background:rgba(122,167,255,.12)}
+.chip.pause{color:var(--muted);border-color:var(--line);background:var(--card-2)}
 .main{padding:24px clamp(16px,3vw,36px) 48px;min-width:0}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;color:var(--muted);font-size:13px}
 h1{margin:0 0 20px;font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-.02em}
@@ -82,7 +107,7 @@ h2{margin:0;font-size:15px;font-weight:700}
 .amt{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn{border:1px solid var(--line);background:var(--card-2);border-radius:10px;padding:7px 12px;cursor:pointer;font-weight:600}
 .btn:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.etat{margin:-8px 0 16px;font-size:12.5px;color:var(--muted)} .etat.ko{color:var(--bad)}
+.etat{margin:-8px 0 16px;font-size:12.5px;color:var(--muted)}
 .ecran{max-width:380px;margin:18vh auto 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:12px}
 .ecran input{background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:10px}
 .ecran .btn{background:var(--accent);border-color:var(--accent);color:#1b1206;padding:10px}
@@ -112,35 +137,68 @@ h2{margin:0;font-size:15px;font-weight:700}
     <div class="brand"><span class="logo">✦</span>Thierno HQ <span class="tag">ADMIN</span></div>
     <div class="grp">
       <h6>Navigation</h6>
-      <div class="nav on"><span>🏠</span><span class="lbl">Vue d'ensemble</span></div>
+      <a class="nav" href="#accueil" data-vue="accueil"><span>🏠</span><span class="lbl">Vue d'ensemble</span></a>
+      <a class="nav" href="#taches" data-vue="taches"><span>📋</span><span class="lbl">Tâches</span><span class="pill hot" id="n-toi">–</span></a>
+      <a class="nav" href="#revenus" data-vue="revenus"><span>💶</span><span class="lbl">Revenus</span></a>
     </div>
     <div class="grp" id="biz-nav"><h6>Mes business</h6></div>
-    <div class="side-foot">Chiffres lus en direct : RevenueCat, Stay22, GetYourGuide.<br>Les tâches et l'île restent dans la version Claude.</div>
+    <div class="grp">
+      <h6>Raccourcis</h6>
+      <a class="nav" href="/tableau"><span>📊</span><span class="lbl">Tableau complet de l'app</span><span class="ext">↗</span></a>
+      <a class="nav" href="https://claude.ai/artifact/8q9ok2maPkgQarPDV1NjuS" target="_blank" rel="noopener"><span>🏝️</span><span class="lbl">L'île des agents (Claude)</span><span class="ext">↗</span></a>
+      <a class="nav" href="https://hub.stay22.com/en" target="_blank" rel="noopener"><span>🏨</span><span class="lbl">Stay22</span><span class="ext">↗</span></a>
+    </div>
+    <div class="side-foot" id="maj-pied">Chiffres lus en direct.</div>
   </aside>
 
   <main class="main">
-    <div class="top"><span>🏠 Vue d'ensemble</span><button class="btn" id="actualiser" type="button">↻ Actualiser</button></div>
+    <div class="top"><span id="crumb">🏠 Vue d'ensemble</span><button class="btn" id="actualiser" type="button">↻ Actualiser</button></div>
+
+    <!-- VUE D'ENSEMBLE -->
+    <section data-section="accueil">
     <h1>Bon retour, Thierno !</h1>
     <p class="etat" id="etat">Chargement…</p>
 
+    <a class="card alerte" href="#taches" id="alerte-toi" hidden></a>
+
     <div class="grid kpis">
-      <div class="card"><div class="eyebrow">💰 Gagné ce mois-ci</div><div class="big" id="k-mois">–</div><div class="sub">brut, tous business confondus</div></div>
-      <div class="card"><div class="eyebrow">📈 Total sur 12 mois</div><div class="big" id="k-total">–</div><div class="sub" id="k-total-sub">–</div></div>
+      <a class="card clic" href="#revenus" data-biz="tout"><div class="eyebrow">💰 Gagné ce mois-ci</div><div class="big" id="k-mois">–</div><div class="sub">brut, tous business confondus · voir le détail →</div></a>
+      <a class="card clic" href="#revenus" data-biz="tout"><div class="eyebrow">📈 Total sur 12 mois</div><div class="big" id="k-total">–</div><div class="sub" id="k-total-sub">–</div></a>
       <div class="card"><div class="eyebrow">🍎 Prochain paiement Apple</div><div class="big" id="k-apple">–</div><div class="sub" id="k-apple-sub">–</div></div>
     </div>
 
-    <div class="grid two">
-      <div class="card">
-        <div class="eyebrow">📊 Revenus par mois</div>
-        <div class="chart" id="chart" role="img" aria-label="Revenus des 6 derniers mois"></div>
-      </div>
-      <div class="card">
-        <h2>🧾 Détail</h2>
-        <div class="list" id="hist"></div>
-      </div>
-    </div>
-
     <div class="biz-grid" id="biz-cards"></div>
+    </section>
+
+    <!-- REVENUS -->
+    <section data-section="revenus" hidden>
+      <h1 id="titre-revenus">Revenus</h1>
+      <div class="filtres" id="filtres"></div>
+      <div class="grid two" style="margin-top:0">
+        <div class="card">
+          <div class="eyebrow" id="titre-chart">📊 Revenus par mois</div>
+          <div class="chart" id="chart" role="img" aria-label="Revenus des 6 derniers mois"></div>
+        </div>
+        <div class="card">
+          <h2>🧾 Détail</h2>
+          <div class="list" id="hist"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TÂCHES -->
+    <section data-section="taches" hidden>
+      <h1>Mes tâches</h1>
+      <p class="etat" id="etat-taches">Chargement…</p>
+      <div class="filtres" id="filtres-taches">
+        <button class="btn on" data-f="tout">Tout</button>
+        <button class="btn" data-f="toi">À toi de jouer</button>
+        <button class="btn" data-f="accord">Attend ton accord</button>
+        <button class="btn" data-f="veille">Surveillé</button>
+        <button class="btn" data-f="pause">Au repos</button>
+      </div>
+      <div class="tasks" id="tasks"></div>
+    </section>
   </main>
 </div>
 
@@ -172,7 +230,10 @@ h2{margin:0;font-size:15px;font-weight:700}
   var cle = '';
   var lignes = [];   // { business, mois:'AAAA-MM', montant (€), source, note }
 
-  function etat(t, ko) { $('etat').textContent = t; $('etat').classList.toggle('ko', !!ko); }
+  var VUES = ['accueil', 'taches', 'revenus'];
+  var ST = { toi: 'À toi de jouer', accord: 'Attend ton accord', veille: 'Surveillé', pause: 'Au repos' };
+  var taches = [], filtreTaches = 'tout', filtreBiz = null;
+  function etat(t) { $('etat').textContent = t; }
   function appeler(chemin, corps) {
     return fetch(SUPABASE + chemin, { method: 'POST',
       headers: { apikey: CLE_PUBLIQUE, Authorization: 'Bearer ' + CLE_PUBLIQUE, 'Content-Type': 'application/json' },
@@ -180,8 +241,14 @@ h2{margin:0;font-size:15px;font-weight:700}
   }
   async function taux(devise) {
     if (devise === 'EUR') return 1;
-    try { var t = await (await fetch('https://api.frankfurter.app/latest?from=' + encodeURIComponent(devise) + '&to=EUR')).json(); return t && t.rates && t.rates.EUR || null; }
-    catch (e) { return null; }
+    var memo = 'thierno-hq-taux-' + devise;
+    try {
+      var t = await (await fetch('https://api.frankfurter.dev/v1/latest?base=' + encodeURIComponent(devise) + '&symbols=EUR')).json();
+      var v = t && t.rates && t.rates.EUR;
+      if (v) { garder(memo, String(v)); return v; }
+    } catch (e) {}
+    // Sans réponse : le dernier taux connu dans ce navigateur, sinon un taux approché (dollar ≈ 0,92 €).
+    return Number(lire(memo)) || (devise === 'USD' ? 0.92 : null);
   }
 
   async function charger() {
@@ -218,14 +285,71 @@ h2{margin:0;font-size:15px;font-weight:700}
         (p && p.mois || []).forEach(function (m) { if (m.montant != null && Number(m.montant)) l.push({ business: 'affiliation', mois: m.mois, montant: Number(m.montant), source: 'GetYourGuide', note: (m.reservations || 0) + ' réservation(s)' }); });
       }
     } catch (e) { soucis.push('GetYourGuide'); }
+    // Les tâches (table taches_hq, lisible seulement avec la clé)
+    try {
+      var tq = await appeler('/rest/v1/rpc/taches_hq', { cle: cle });
+      if (tq.ok) {
+        var pt = await tq.json();
+        taches = pt && Array.isArray(pt.taches) ? pt.taches : [];
+        $('etat-taches').textContent = pt && pt.mis_a_jour
+          ? 'Mises à jour par Claude le ' + new Date(pt.mis_a_jour).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' à ' + new Date(pt.mis_a_jour).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '. Demande-lui de les rafraîchir.'
+          : 'Aucune tâche enregistrée pour l’instant.';
+      } else $('etat-taches').textContent = 'Les tâches arrivent bientôt sur cette page.';
+    } catch (e) { $('etat-taches').textContent = 'Les tâches ne répondent pas pour l’instant.'; }
     lignes = l;
     garder(MEMO, cle);
     $('ecran-cle').hidden = true; $('app').hidden = false;
-    rendre();
+    rendre(); rendreTaches(); montrer();
     var h = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-    etat(soucis.length ? 'Mis à jour à ' + h + ' · indisponible : ' + soucis.join(', ') : 'Mis à jour à ' + h + ' · chiffres en direct', soucis.length > 0);
+    // Un message calme : on dit seulement l'heure, et ce qui manque en mots simples.
+    var noms = { RevenueCat: 'l’app', Stay22: 'Stay22', GetYourGuide: 'GetYourGuide', serveur: 'le serveur' };
+    var manque = soucis.map(function (s) { return noms[s] || s; });
+    etat('Mis à jour à ' + h + (manque.length ? ' · ' + manque.join(', ') + ' n’a pas répondu, réessaie avec « Actualiser »' : ''));
+    $('maj-pied').textContent = 'Chiffres lus en direct · ' + h;
     $('actualiser').disabled = false;
   }
+
+  function rendreTaches() {
+    var aToi = taches.filter(function (t) { return t.st === 'toi' || t.st === 'accord'; });
+    $('n-toi').textContent = aToi.length;
+    var al = $('alerte-toi');
+    if (aToi.length) {
+      al.hidden = false;
+      al.innerHTML = '<span style="font-size:20px">🔥</span><div><strong>' + aToi.length + ' tâche' + (aToi.length > 1 ? 's' : '') + ' t’attend' + (aToi.length > 1 ? 'ent' : '') + '</strong><div class="sub">' + esc(aToi.slice(0, 3).map(function (t) { return t.nom; }).join(' · ')) + '</div></div><span class="go">Voir →</span>';
+    } else al.hidden = true;
+    var liste = taches.filter(function (t) { return filtreTaches === 'tout' || t.st === filtreTaches; });
+    $('tasks').innerHTML = liste.length ? liste.map(function (t) {
+      return '<article class="card task"><div class="head"><div><h3>' + esc(t.ic || '') + ' ' + esc(t.nom) + '</h3><div class="sub">' + esc(t.sous || '') + '</div></div>' +
+        '<span class="chip ' + esc(ST[t.st] ? t.st : 'pause') + '">' + (ST[t.st] || 'Au repos') + '</span></div><dl>' +
+        '<div><dt>En ce moment</dt><dd>' + esc(t.now || '') + '</dd></div>' +
+        '<div><dt>Prochaine étape</dt><dd>' + esc(t.next || '') + '</dd></div>' +
+        (t.ech ? '<div><dt>Échéance</dt><dd><strong>' + esc(t.ech) + '</strong></dd></div>' : '') + '</dl></article>';
+    }).join('') : '<p class="sub">Rien dans cette catégorie.</p>';
+  }
+  $('filtres-taches').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]'); if (!b) return;
+    filtreTaches = b.dataset.f;
+    document.querySelectorAll('#filtres-taches .btn').forEach(function (x) { x.classList.toggle('on', x === b); });
+    rendreTaches();
+  });
+
+  function vueActuelle() { var v = location.hash.slice(1); return VUES.indexOf(v) >= 0 ? v : 'accueil'; }
+  function montrer() {
+    var v = vueActuelle();
+    document.querySelectorAll('[data-section]').forEach(function (s) { s.hidden = s.dataset.section !== v; });
+    document.querySelectorAll('.nav[data-vue]').forEach(function (n) { n.classList.toggle('on', n.dataset.vue === v && !(v === 'revenus' && filtreBiz)); });
+    document.querySelectorAll('.nav[data-biz]').forEach(function (n) { n.classList.toggle('on', v === 'revenus' && n.dataset.biz === filtreBiz); });
+    $('crumb').textContent = { accueil: '🏠 Vue d’ensemble', taches: '📋 Tâches', revenus: '💶 Revenus' }[v];
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', function () { if (vueActuelle() !== 'revenus') filtreBiz = null; rendre(); montrer(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-biz]');
+    if (!b) return;
+    e.preventDefault();
+    filtreBiz = b.dataset.biz === 'tout' ? null : b.dataset.biz;
+    if (location.hash !== '#revenus') location.hash = 'revenus'; else { rendre(); montrer(); }
+  });
 
   function total(f) { return lignes.filter(f).reduce(function (s, x) { return s + x.montant; }, 0); }
 
@@ -239,38 +363,49 @@ h2{margin:0;font-size:15px;font-weight:700}
     $('k-apple').textContent = pa ? new Date(pa.le + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '–';
     $('k-apple-sub').textContent = pa ? pa.ventes : 'calendrier à mettre à jour';
 
+    var v = vueActuelle();
     $('biz-nav').innerHTML = '<h6>Mes business</h6>' + BIZ.map(function (b) {
-      return '<div class="nav"><span>' + b.ic + '</span><span class="lbl">' + esc(b.nom) + '</span><span class="pill">' + eur(total(function (x) { return x.business === b.id; })) + '</span></div>';
+      return '<a class="nav' + (v === 'revenus' && filtreBiz === b.id ? ' on' : '') + '" href="#revenus" data-biz="' + b.id + '"><span>' + b.ic + '</span><span class="lbl">' + esc(b.nom) + '</span><span class="pill">' + eur(total(function (x) { return x.business === b.id; })) + '</span></a>';
     }).join('');
     $('biz-cards').innerHTML = BIZ.map(function (b) {
       var m = total(function (x) { return x.business === b.id && x.mois === cleMois; });
-      return '<div class="card biz"><div class="eyebrow">' + b.ic + ' ' + esc(b.nom) + '</div><div class="big">' + eur(total(function (x) { return x.business === b.id; })) + '</div><div class="sub">' + (m ? eur(m) + ' ce mois-ci' : esc(b.sous)) + '</div></div>';
+      return '<a class="card biz clic" href="#revenus" data-biz="' + b.id + '"><div class="eyebrow">' + b.ic + ' ' + esc(b.nom) + '</div><div class="big">' + eur(total(function (x) { return x.business === b.id; })) + '</div><div class="sub">' + (m ? eur(m) + ' ce mois-ci' : esc(b.sous)) + '</div></a>';
+    }).join('');
+
+    // Page Revenus : filtre par business
+    var bz = BIZ.filter(function (b) { return b.id === filtreBiz; })[0];
+    var dans = function (x) { return !filtreBiz || x.business === filtreBiz; };
+    $('titre-revenus').textContent = bz ? bz.ic + ' ' + bz.nom : 'Tous mes revenus';
+    $('titre-chart').textContent = '📊 Revenus par mois' + (bz ? ' · ' + bz.nom : '');
+    $('filtres').innerHTML = '<button class="btn' + (!filtreBiz ? ' on' : '') + '" data-biz="tout">Tout</button>' + BIZ.map(function (b) {
+      return '<button class="btn' + (filtreBiz === b.id ? ' on' : '') + '" data-biz="' + b.id + '">' + b.ic + ' ' + esc(b.nom) + '</button>';
     }).join('');
 
     var cols = [];
     for (var i = 5; i >= 0; i--) {
       var dt = new Date(now.getFullYear(), now.getMonth() - i, 1);
       var k = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0');
-      cols.push({ k: k, lbl: dt.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''), v: total(function (x) { return x.mois === k; }) });
+      cols.push({ k: k, lbl: dt.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', ''), v: total(function (x) { return x.mois === k && dans(x); }) });
     }
     var max = Math.max.apply(null, cols.map(function (c) { return c.v; }).concat([1]));
     $('chart').innerHTML = cols.map(function (c) {
       return '<div class="col"><div class="bar' + (c.k === cleMois ? ' on' : '') + '" style="height:' + Math.max(6, c.v / max * 100) + '%">' + (c.v ? '<b>' + eur(c.v) + '</b>' : '') + '</div><span>' + c.lbl + '</span></div>';
     }).join('');
 
-    var tri = lignes.slice().sort(function (a, b) { return b.mois.localeCompare(a.mois) || b.montant - a.montant; });
+    var tri = lignes.filter(dans).sort(function (a, b) { return b.mois.localeCompare(a.mois) || b.montant - a.montant; });
     $('hist').innerHTML = tri.length ? tri.map(function (x) {
       var b = BIZ.filter(function (y) { return y.id === x.business; })[0];
       return '<div class="row"><span class="date">' + esc(nomMois(x.mois).replace(/ \d{4}$/, '')) + '</span><div class="t"><strong>' + b.ic + ' ' + esc(x.source) + '</strong><small>' + esc(x.note) + '</small></div><span class="amt">' + eur(x.montant) + '</span></div>';
-    }).join('') : '<p class="sub">Aucun revenu pour l’instant.</p>';
+    }).join('') : '<p class="sub">' + (bz && bz.sous === 'pas de revenu suivi' ? 'Aucun revenu suivi pour ce compte pour l’instant.' : 'Aucun revenu pour l’instant.') + '</p>';
   }
 
   function montrerCle(refusee) { $('app').hidden = true; $('ecran-cle').hidden = false; $('erreur-cle').hidden = !refusee; $('champ-cle').focus(); }
   $('form-cle').addEventListener('submit', function (e) { e.preventDefault(); cle = $('champ-cle').value.trim(); if (cle) charger(); });
   $('actualiser').addEventListener('click', charger);
 
+  // Ce qui suit le # : un nom de page (accueil, taches, revenus) ou la clé, qu'on efface aussitôt de l'adresse.
   var h = decodeURIComponent(location.hash.replace(/^#/, ''));
-  if (h) history.replaceState(null, '', location.pathname + location.search);
+  if (h && VUES.indexOf(h) < 0) { history.replaceState(null, '', location.pathname + location.search); } else h = '';
   cle = h || lire(MEMO);
   if (cle) charger(); else montrerCle(false);
 })();
