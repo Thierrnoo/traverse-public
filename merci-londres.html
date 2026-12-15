@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ton guide est prêt</title>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#12233D;color:#fff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+.c{max-width:480px;text-align:center}
+h1{font-size:28px;line-height:1.2;margin:0 0 14px}
+p{color:#C9D3E1;font-size:17px;line-height:1.55;margin:0 0 14px}
+a.b{display:block;background:#FFD23F;color:#12233D;font-weight:800;font-size:19px;padding:18px;border-radius:12px;text-decoration:none;margin:22px 0 18px;box-shadow:0 4px 0 #D9A900}
+small{color:#8C9AB0;font-size:14px;line-height:1.5}
+small a{color:#FFD23F}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="c">
+  <div id="attente">
+    <h1>Un instant…</h1>
+    <p>On vérifie ton paiement.</p>
+  </div>
+
+  <div id="pret" hidden>
+    <h1>Merci ! Ton week-end à Londres est prêt 🇬🇧</h1>
+    <p>Télécharge ton guide « Fini le boulot, Londres illico » et garde-le dans ton téléphone.</p>
+    <a class="b" id="bouton" href="#">Télécharger mon guide (PDF)</a>
+    <p>Commence par le chapitre 3 : tout réserver en 30 minutes.</p>
+    <small>Ajoute cette page à tes favoris : elle reste valable <span id="jours">30</span> jours.<br>Un souci ? <a href="mailto:contact.traverseapp@gmail.com">contact.traverseapp@gmail.com</a></small>
+  </div>
+
+  <div id="oups" hidden>
+    <h1>Oups…</h1>
+    <p id="message">Le téléchargement est momentanément indisponible.</p>
+    <small>Écris-nous à <a href="mailto:contact.traverseapp@gmail.com">contact.traverseapp@gmail.com</a> avec l'e-mail utilisé pour le paiement : on te renvoie le guide.</small>
+  </div>
+</div>
+
+<script>
+(async () => {
+  const montrer = (id) => {
+    for (const b of ['attente', 'pret', 'oups']) document.getElementById(b).hidden = b !== id;
+  };
+  const oups = (texte) => {
+    if (texte) document.getElementById('message').textContent = texte;
+    montrer('oups');
+  };
+
+  const session = new URLSearchParams(location.search).get('session_id') || '';
+  if (!session) return oups("Ce lien de téléchargement n'est pas valide.");
+
+  try {
+    const r = await fetch('https://yosancauakpbaxhbsjpn.supabase.co/functions/v1/telecharger-ebook?format=json&session_id=' + encodeURIComponent(session));
+    const d = await r.json();
+    if (!d.ok || typeof d.lien !== 'string' || !d.lien.startsWith('https://yosancauakpbaxhbsjpn.supabase.co/')) return oups(d.erreur);
+    document.getElementById('bouton').href = d.lien;
+    if (d.jours) document.getElementById('jours').textContent = String(d.jours);
+    montrer('pret');
+  } catch (e) {
+    oups();
+  }
+})();
+</script>
+</body>
+</html>
